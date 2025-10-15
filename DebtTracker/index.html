@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DebtTracker - Вход</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <h1>DebtTracker</h1>
+            <p class="subtitle">Система управления долгами</p>
+            
+            <div class="input-group">
+                <label for="username">Имя пользователя</label>
+                <input type="text" id="username" placeholder="Введите ваше имя">
+            </div>
+            
+            <div class="mode-selector">
+                <button id="user-mode" class="mode-btn active">Пользователь</button>
+                <button id="admin-mode" class="mode-btn">Администратор</button>
+            </div>
+            
+            <div class="input-group admin-password" id="admin-password-group" style="display: none;">
+                <label for="password">Пароль администратора</label>
+                <input type="password" id="password" placeholder="Введите пароль">
+            </div>
+            
+            <button id="login-btn" class="login-button">Войти</button>
+            
+            <div id="error-message" class="error-message" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация данных при первом запуске
+            if (!localStorage.getItem('debtTrackerData')) {
+                const initialData = {
+                    clients: [],
+                    archive: [],
+                    admin_password: "0520"
+                };
+                localStorage.setItem('debtTrackerData', JSON.stringify(initialData));
+            }
+            
+            // Переключение режимов
+            const userModeBtn = document.getElementById('user-mode');
+            const adminModeBtn = document.getElementById('admin-mode');
+            const adminPasswordGroup = document.getElementById('admin-password-group');
+            
+            userModeBtn.addEventListener('click', function() {
+                userModeBtn.classList.add('active');
+                adminModeBtn.classList.remove('active');
+                adminPasswordGroup.style.display = 'none';
+            });
+            
+            adminModeBtn.addEventListener('click', function() {
+                adminModeBtn.classList.add('active');
+                userModeBtn.classList.remove('active');
+                adminPasswordGroup.style.display = 'block';
+            });
+            
+            // Обработка входа
+            const loginBtn = document.getElementById('login-btn');
+            const errorMessage = document.getElementById('error-message');
+            
+            loginBtn.addEventListener('click', function() {
+                const username = document.getElementById('username').value.trim();
+                const isAdminMode = adminModeBtn.classList.contains('active');
+                const password = document.getElementById('password').value;
+                
+                if (!username) {
+                    showError('Пожалуйста, введите имя пользователя');
+                    return;
+                }
+                
+                if (isAdminMode) {
+                    const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+                    if (password === data.admin_password) {
+                        localStorage.setItem('currentUser', username);
+                        localStorage.setItem('userRole', 'admin');
+                        window.location.href = 'admin.html';
+                    } else {
+                        showError('Неверный пароль администратора');
+                    }
+                } else {
+                    localStorage.setItem('currentUser', username);
+                    localStorage.setItem('userRole', 'user');
+                    window.location.href = 'main.html';
+                }
+            });
+            
+            function showError(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

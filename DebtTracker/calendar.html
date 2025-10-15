@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DebtTracker - Календарь</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <h1>DebtTracker - Календарь</h1>
+            <div class="user-info">
+                <span id="current-user"></span>
+                <div class="header-buttons">
+                    <a href="admin.html" class="btn btn-outline">Админ-панель</a>
+                    <a href="main.html" class="btn btn-outline">Главная</a>
+                    <a href="index.html" class="logout-btn">Выйти</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Календарь долгов и оплат</h2>
+            <div class="header-actions">
+                <div class="filter-options">
+                    <label for="event-filter">Фильтр:</label>
+                    <select id="event-filter">
+                        <option value="all">Все события</option>
+                        <option value="debts">Только долги</option>
+                        <option value="payments">Только оплаты</option>
+                    </select>
+                </div>
+                <div class="calendar-navigation">
+                    <button id="prev-month" class="btn btn-secondary">&lt;</button>
+                    <span id="current-month-year"></span>
+                    <button id="next-month" class="btn btn-secondary">&gt;</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="calendar-container">
+            <div class="calendar-header">
+                <div class="day-header">Пн</div>
+                <div class="day-header">Вт</div>
+                <div class="day-header">Ср</div>
+                <div class="day-header">Чт</div>
+                <div class="day-header">Пт</div>
+                <div class="day-header">Сб</div>
+                <div class="day-header">Вс</div>
+            </div>
+            <div class="calendar-body" id="calendar-body">
+                <!-- Календарь будет сгенерирован через JavaScript -->
+            </div>
+        </div>
+
+        <div class="selected-date-info" id="selected-date-info" style="display: none;">
+            <h3 id="selected-date-title">События за выбранную дату</h3>
+            <div class="events-list" id="events-list">
+                <!-- Список событий будет загружен через JavaScript -->
+            </div>
+            <div class="date-summary">
+                Итоговая сумма долгов: <span id="date-total-debt">0</span> UZS
+            </div>
+        </div>
+    </main>
+
+    <script src="js/script.js"></script>
+    <script>
+        let currentDate = new Date();
+        let selectedDate = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Отображение текущего пользователя
+            const currentUser = localStorage.getItem('currentUser');
+            document.getElementById('current-user').textContent = currentUser;
+            
+            // Инициализация календаря
+            initCalendar();
+            
+            // Обработчики событий
+            document.getElementById('prev-month').addEventListener('click', function() {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+            });
+            
+            document.getElementById('next-month').addEventListener('click', function() {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+            });
+            
+            document.getElementById('event-filter').addEventListener('change', function() {
+                if (selectedDate) {
+                    showDateEvents(selectedDate);
+                }
+            });
+        });
+        
+        function initCalendar() {
+            renderCalendar();
+        }
+        
+        function renderCalendar() {
+            const calendarBody = document.getElementById('calendar-body');
+            const currentMonthYear = document.getElementById('current-month-year');
+            
+            // Установка заголовка месяца и года
+            const monthNames = [
+                'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+            ];
+            currentMonthYear.textContent = `${monthNames[currentDate.getMonth()]} ${currentDate.getFullYear()}`;
+            
+            // Очистка календаря
+            calendarBody.innerHTML = '';
+            
+            // Получение первого дня месяца и количества дней в месяце
+            const firstDay = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+            const lastDay = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            
+            // Определение дня недели первого дня месяца (0 - воскресенье, 1 - понедельник, ...)
+            let firstDayOfWeek = firstDay.getDay();
+            if (firstDayOfWeek === 0) firstDayOfWeek = 7; // Воскресенье становится 7
+            
+            // Добавление пустых ячеек для дней предыдущего месяца
+            for (let i = 1; i < firstDayOfWeek; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'calendar-day empty';
+                calendarBody.appendChild(emptyCell);
+            }
+            
+            // Добавление дней текущего месяца
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayCell = document.createElement('div');
+                dayCell.className = 'calendar-day';
+                dayCell.textContent = day;
+                
+                // Проверка, есть ли события в этот день
+                const dateStr = `${day.toString().padStart(2, '0')}.${(currentDate.getMonth() + 1).toString().padStart(2, '0')}.${currentDate.getFullYear()}`;
+                const hasEvents = checkDateHasEvents(dateStr);
+                
+                if (hasEvents) {
+                    dayCell.classList.add('has-events');
+                }
+                
+                // Обработчик клика по дню
+                dayCell.addEventListener('click', function() {
+                    selectDate(dateStr);
+                });
+                
+                calendarBody.appendChild(dayCell);
+            }
+            
+            // Если выбранная дата находится в текущем месяце, выделяем ее
+            if (selectedDate && selectedDate.includes(`${(currentDate.getMonth() + 1).toString().padStart(2, '0')}.${currentDate.getFullYear()}`)) {
+                highlightSelectedDate();
+            }
+        }
+        
+        function checkDateHasEvents(dateStr) {
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            
+            // Проверка долгов
+            for (const client of data.clients) {
+                for (const debt of client.debts) {
+                    if (debt.date.startsWith(dateStr)) {
+                        return true;
+                    }
+                }
+            }
+            
+            // Проверка архива
+            for (const record of data.archive) {
+                if (record.date.startsWith(dateStr)) {
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+        
+        function selectDate(dateStr) {
+            selectedDate = dateStr;
+            highlightSelectedDate();
+            showDateEvents(dateStr);
+        }
+        
+        function highlightSelectedDate() {
+            // Снимаем выделение со всех дней
+            const allDays = document.querySelectorAll('.calendar-day:not(.empty)');
+            allDays.forEach(day => {
+                day.classList.remove('selected');
+            });
+            
+            // Выделяем выбранный день
+            const dayElements = document.querySelectorAll('.calendar-day:not(.empty)');
+            dayElements.forEach(day => {
+                if (day.textContent === selectedDate.split('.')[0]) {
+                    day.classList.add('selected');
+                }
+            });
+        }
+        
+        function showDateEvents(dateStr) {
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            const eventsList = document.getElementById('events-list');
+            const selectedDateInfo = document.getElementById('selected-date-info');
+            const selectedDateTitle = document.getElementById('selected-date-title');
+            const dateTotalDebt = document.getElementById('date-total-debt');
+            const eventFilter = document.getElementById('event-filter').value;
+            
+            // Установка заголовка
+            selectedDateTitle.textContent = `События за ${dateStr}`;
+            
+            // Очистка списка событий
+            eventsList.innerHTML = '';
+            
+            let totalDebt = 0;
+            let hasEvents = false;
+            
+            // Добавление долгов
+            if (eventFilter === 'all' || eventFilter === 'debts') {
+                data.clients.forEach(client => {
+                    client.debts.forEach(debt => {
+                        if (debt.date.startsWith(dateStr)) {
+                            hasEvents = true;
+                            const eventItem = document.createElement('div');
+                            eventItem.className = 'event-item debt';
+                            eventItem.innerHTML = `
+                                <div class="event-client">${client.name} ${client.surname}</div>
+                                <div class="event-details">
+                                    <span class="event-amount">${formatCurrency(debt.amount)} UZS</span>
+                                    <span class="event-time">${debt.date.split(' ')[1]}</span>
+                                </div>
+                                <div class="event-comment">${debt.comment || 'Без комментария'}</div>
+                                <div class="event-type">Долг</div>
+                            `;
+                            eventsList.appendChild(eventItem);
+                            
+                            if (!debt.paid) {
+                                totalDebt += debt.amount;
+                            }
+                        }
+                    });
+                });
+            }
+            
+            // Добавление оплат из архива
+            if (eventFilter === 'all' || eventFilter === 'payments') {
+                data.archive.forEach(record => {
+                    if (record.date.startsWith(dateStr) && record.action === 'Оплата') {
+                        hasEvents = true;
+                        const eventItem = document.createElement('div');
+                        eventItem.className = 'event-item payment';
+                        eventItem.innerHTML = `
+                            <div class="event-client">${record.name}</div>
+                            <div class="event-details">
+                                <span class="event-amount">${formatCurrency(record.amount)} UZS</span>
+                                <span class="event-time">${record.date.split(' ')[1]}</span>
+                            </div>
+                            <div class="event-type">Оплата</div>
+                        `;
+                        eventsList.appendChild(eventItem);
+                    }
+                });
+            }
+            
+            // Добавление удалений из архива
+            if (eventFilter === 'all') {
+                data.archive.forEach(record => {
+                    if (record.date.startsWith(dateStr) && record.action === 'Удаление') {
+                        hasEvents = true;
+                        const eventItem = document.createElement('div');
+                        eventItem.className = 'event-item deletion';
+                        eventItem.innerHTML = `
+                            <div class="event-client">${record.name}</div>
+                            <div class="event-details">
+                                <span class="event-time">${record.date.split(' ')[1]}</span>
+                            </div>
+                            <div class="event-type">Удаление клиента</div>
+                        `;
+                        eventsList.appendChild(eventItem);
+                    }
+                });
+            }
+            
+            if (!hasEvents) {
+                eventsList.innerHTML = '<p class="no-events">Нет событий за выбранную дату</p>';
+            }
+            
+            // Установка итоговой суммы
+            dateTotalDebt.textContent = formatCurrency(totalDebt);
+            
+            // Показ блока с информацией о дате
+            selectedDateInfo.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

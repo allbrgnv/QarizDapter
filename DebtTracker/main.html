@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DebtTracker - Главная</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <h1>DebtTracker</h1>
+            <div class="user-info">
+                <span id="current-user"></span>
+                <a href="index.html" class="logout-btn">Выйти</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Список долгов</h2>
+            <div class="header-actions">
+                <button id="admin-panel-btn" class="btn btn-secondary">Админ-панель</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="debts-table">
+                <thead>
+                    <tr>
+                        <th>Имя клиента</th>
+                        <th>Сумма долга (UZS)</th>
+                        <th>Дата добавления</th>
+                    </tr>
+                </thead>
+                <tbody id="debts-table-body">
+                    <!-- Данные будут загружены через JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="summary">
+            <div class="total-debt">
+                Общий долг: <span id="total-debt-amount">0</span> UZS
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно для входа в админ-панель -->
+    <div id="admin-login-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Вход в админ-панель</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="admin-password-input">Пароль администратора</label>
+                    <input type="password" id="admin-password-input" placeholder="Введите пароль">
+                </div>
+                <div id="admin-error-message" class="error-message" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-admin-login" class="btn btn-secondary">Отмена</button>
+                <button id="confirm-admin-login" class="btn btn-primary">Войти</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Отображение текущего пользователя
+            const currentUser = localStorage.getItem('currentUser');
+            document.getElementById('current-user').textContent = currentUser;
+            
+            // Загрузка и отображение данных
+            loadDebtsData();
+            
+            // Обработка кнопки админ-панели
+            const adminPanelBtn = document.getElementById('admin-panel-btn');
+            const adminLoginModal = document.getElementById('admin-login-modal');
+            const closeModalBtn = document.querySelector('#admin-login-modal .close');
+            const cancelAdminLoginBtn = document.getElementById('cancel-admin-login');
+            const confirmAdminLoginBtn = document.getElementById('confirm-admin-login');
+            const adminPasswordInput = document.getElementById('admin-password-input');
+            const adminErrorMessage = document.getElementById('admin-error-message');
+            
+            adminPanelBtn.addEventListener('click', function() {
+                adminLoginModal.style.display = 'block';
+            });
+            
+            closeModalBtn.addEventListener('click', function() {
+                adminLoginModal.style.display = 'none';
+                adminErrorMessage.style.display = 'none';
+                adminPasswordInput.value = '';
+            });
+            
+            cancelAdminLoginBtn.addEventListener('click', function() {
+                adminLoginModal.style.display = 'none';
+                adminErrorMessage.style.display = 'none';
+                adminPasswordInput.value = '';
+            });
+            
+            confirmAdminLoginBtn.addEventListener('click', function() {
+                const password = adminPasswordInput.value;
+                const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+                
+                if (password === data.admin_password) {
+                    localStorage.setItem('userRole', 'admin');
+                    window.location.href = 'admin.html';
+                } else {
+                    adminErrorMessage.textContent = 'Неверный пароль администратора';
+                    adminErrorMessage.style.display = 'block';
+                }
+            });
+            
+            // Закрытие модального окна при клике вне его
+            window.addEventListener('click', function(event) {
+                if (event.target === adminLoginModal) {
+                    adminLoginModal.style.display = 'none';
+                    adminErrorMessage.style.display = 'none';
+                    adminPasswordInput.value = '';
+                }
+            });
+        });
+        
+        function loadDebtsData() {
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            const tableBody = document.getElementById('debts-table-body');
+            let totalDebt = 0;
+            
+            // Очистка таблицы
+            tableBody.innerHTML = '';
+            
+            // Заполнение таблицы
+            data.clients.forEach(client => {
+                const clientDebts = client.debts.filter(debt => !debt.paid);
+                if (clientDebts.length > 0) {
+                    const clientTotalDebt = clientDebts.reduce((sum, debt) => sum + debt.amount, 0);
+                    totalDebt += clientTotalDebt;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${client.name} ${client.surname}</td>
+                        <td>${formatCurrency(clientTotalDebt)}</td>
+                        <td>${getLatestDebtDate(clientDebts)}</td>
+                    `;
+                    tableBody.appendChild(row);
+                }
+            });
+            
+            // Обновление общей суммы долга
+            document.getElementById('total-debt-amount').textContent = formatCurrency(totalDebt);
+        }
+        
+        function getLatestDebtDate(debts) {
+            if (debts.length === 0) return '';
+            
+            const dates = debts.map(debt => new Date(debt.date.split('.').reverse().join('-')));
+            const latestDate = new Date(Math.max(...dates));
+            
+            return formatDate(latestDate);
+        }
+    </script>
+</body>
+</html>

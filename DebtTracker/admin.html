@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DebtTracker - Админ-панель</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <h1>DebtTracker - Админ-панель</h1>
+            <div class="user-info">
+                <span id="current-user"></span>
+                <div class="header-buttons">
+                    <button id="change-password-btn" class="btn btn-secondary">Изменить пароль</button>
+                    <a href="main.html" class="btn btn-outline">Главная</a>
+                    <a href="index.html" class="logout-btn">Выйти</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Управление клиентами</h2>
+            <div class="header-actions">
+                <a href="archive.html" class="btn btn-secondary">Архив</a>
+                <a href="calendar.html" class="btn btn-secondary">Календарь</a>
+            </div>
+        </div>
+
+        <div class="clients-container" id="clients-container">
+            <!-- Карточки клиентов будут загружены через JavaScript -->
+        </div>
+    </main>
+
+    <!-- Кнопка добавления клиента -->
+    <button id="add-client-btn" class="floating-btn">+</button>
+
+    <!-- Модальное окно добавления клиента -->
+    <div id="add-client-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить клиента</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="client-name">Имя</label>
+                    <input type="text" id="client-name" placeholder="Введите имя">
+                </div>
+                <div class="input-group">
+                    <label for="client-surname">Фамилия</label>
+                    <input type="text" id="client-surname" placeholder="Введите фамилию">
+                </div>
+                <div class="input-group">
+                    <label for="client-address">Адрес</label>
+                    <input type="text" id="client-address" placeholder="Введите адрес">
+                </div>
+                <div class="input-group">
+                    <label for="client-phone">Телефон</label>
+                    <input type="tel" id="client-phone" placeholder="+998 ________">
+                </div>
+                <div id="add-client-error" class="error-message" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-add-client" class="btn btn-secondary">Отмена</button>
+                <button id="confirm-add-client" class="btn btn-primary">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно изменения пароля -->
+    <div id="change-password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Изменение пароля</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="current-password">Текущий пароль</label>
+                    <input type="password" id="current-password" placeholder="Введите текущий пароль">
+                </div>
+                <div class="input-group">
+                    <label for="new-password">Новый пароль</label>
+                    <input type="password" id="new-password" placeholder="Введите новый пароль">
+                </div>
+                <div class="input-group">
+                    <label for="confirm-password">Подтвердите пароль</label>
+                    <input type="password" id="confirm-password" placeholder="Повторите новый пароль">
+                </div>
+                <div id="change-password-error" class="error-message" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-change-password" class="btn btn-secondary">Отмена</button>
+                <button id="confirm-change-password" class="btn btn-primary">Изменить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно управления долгами клиента -->
+    <div id="client-debts-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="client-debts-title">Долги клиента</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="client-info" id="client-info">
+                    <!-- Информация о клиенте -->
+                </div>
+                
+                <div class="debts-section">
+                    <h4>Текущие долги</h4>
+                    <div class="debts-list" id="debts-list">
+                        <!-- Список долгов -->
+                    </div>
+                </div>
+                
+                <div class="debts-actions">
+                    <button id="add-debt-btn" class="btn btn-primary">Добавить долг</button>
+                    <button id="pay-debt-btn" class="btn btn-success">Оплатить</button>
+                    <button id="delete-client-btn" class="btn btn-danger">Удалить клиента</button>
+                </div>
+                
+                <div id="client-debts-error" class="error-message" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно добавления долга -->
+    <div id="add-debt-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Добавить долг</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="input-group">
+                    <label for="debt-amount">Сумма (UZS)</label>
+                    <input type="number" id="debt-amount" placeholder="Введите сумму">
+                </div>
+                <div class="input-group">
+                    <label for="debt-comment">Комментарий</label>
+                    <input type="text" id="debt-comment" placeholder="Введите комментарий">
+                </div>
+                <div id="add-debt-error" class="error-message" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-add-debt" class="btn btn-secondary">Отмена</button>
+                <button id="confirm-add-debt" class="btn btn-primary">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно оплаты долга -->
+    <div id="pay-debt-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Оплата долга</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="current-debt-info">
+                    <p>Общая сумма долга: <span id="total-client-debt">0</span> UZS</p>
+                </div>
+                <div class="input-group">
+                    <label for="payment-amount">Сумма оплаты (UZS)</label>
+                    <input type="number" id="payment-amount" placeholder="Введите сумму оплаты">
+                </div>
+                <div id="pay-debt-error" class="error-message" style="display: none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-pay-debt" class="btn btn-secondary">Отмена</button>
+                <button id="confirm-pay-debt" class="btn btn-primary">Оплатить</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        let currentClientIndex = -1; // Индекс текущего клиента в массиве
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Отображение текущего пользователя
+            const currentUser = localStorage.getItem('currentUser');
+            document.getElementById('current-user').textContent = currentUser;
+            
+            // Загрузка и отображение клиентов
+            loadClients();
+            
+            // Инициализация модальных окон и обработчиков событий
+            initModals();
+        });
+        
+        function loadClients() {
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            const clientsContainer = document.getElementById('clients-container');
+            
+            // Очистка контейнера
+            clientsContainer.innerHTML = '';
+            
+            // Заполнение карточек клиентов
+            data.clients.forEach((client, index) => {
+                const clientCard = document.createElement('div');
+                clientCard.className = 'client-card';
+                
+                const totalDebt = client.debts
+                    .filter(debt => !debt.paid)
+                    .reduce((sum, debt) => sum + debt.amount, 0);
+                
+                clientCard.innerHTML = `
+                    <div class="client-name">${client.name} ${client.surname}</div>
+                    <div class="client-details">
+                        <p><strong>Адрес:</strong> ${client.address}</p>
+                        <p><strong>Телефон:</strong> ${client.phone}</p>
+                    </div>
+                    <div class="client-debt">
+                        <span class="debt-amount">${formatCurrency(totalDebt)} UZS</span>
+                    </div>
+                `;
+                
+                clientCard.addEventListener('click', function() {
+                    openClientDebtsModal(index);
+                });
+                
+                clientsContainer.appendChild(clientCard);
+            });
+        }
+        
+        function openClientDebtsModal(clientIndex) {
+            currentClientIndex = clientIndex;
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            const client = data.clients[clientIndex];
+            
+            // Заполнение информации о клиенте
+            document.getElementById('client-debts-title').textContent = `Долги: ${client.name} ${client.surname}`;
+            document.getElementById('client-info').innerHTML = `
+                <p><strong>Адрес:</strong> ${client.address}</p>
+                <p><strong>Телефон:</strong> ${client.phone}</p>
+            `;
+            
+            // Заполнение списка долгов
+            const debtsList = document.getElementById('debts-list');
+            debtsList.innerHTML = '';
+            
+            const unpaidDebts = client.debts.filter(debt => !debt.paid);
+            if (unpaidDebts.length === 0) {
+                debtsList.innerHTML = '<p class="no-debts">Нет текущих долгов</p>';
+            } else {
+                unpaidDebts.forEach((debt, index) => {
+                    const debtItem = document.createElement('div');
+                    debtItem.className = 'debt-item';
+                    debtItem.innerHTML = `
+                        <div class="debt-info">
+                            <span class="debt-amount">${formatCurrency(debt.amount)} UZS</span>
+                            <span class="debt-date">${debt.date}</span>
+                        </div>
+                        <div class="debt-comment">${debt.comment || 'Без комментария'}</div>
+                    `;
+                    debtsList.appendChild(debtItem);
+                });
+            }
+            
+            // Показать модальное окно
+            document.getElementById('client-debts-modal').style.display = 'block';
+        }
+        
+        function initModals() {
+            // Модальное окно добавления клиента
+            const addClientBtn = document.getElementById('add-client-btn');
+            const addClientModal = document.getElementById('add-client-modal');
+            const cancelAddClientBtn = document.getElementById('cancel-add-client');
+            const confirmAddClientBtn = document.getElementById('confirm-add-client');
+            const addClientError = document.getElementById('add-client-error');
+            
+            addClientBtn.addEventListener('click', function() {
+                addClientModal.style.display = 'block';
+                // Очистка полей
+                document.getElementById('client-name').value = '';
+                document.getElementById('client-surname').value = '';
+                document.getElementById('client-address').value = '';
+                document.getElementById('client-phone').value = '';
+                addClientError.style.display = 'none';
+            });
+            
+            // Модальное окно изменения пароля
+            const changePasswordBtn = document.getElementById('change-password-btn');
+            const changePasswordModal = document.getElementById('change-password-modal');
+            const cancelChangePasswordBtn = document.getElementById('cancel-change-password');
+            const confirmChangePasswordBtn = document.getElementById('confirm-change-password');
+            const changePasswordError = document.getElementById('change-password-error');
+            
+            changePasswordBtn.addEventListener('click', function() {
+                changePasswordModal.style.display = 'block';
+                // Очистка полей
+                document.getElementById('current-password').value = '';
+                document.getElementById('new-password').value = '';
+                document.getElementById('confirm-password').value = '';
+                changePasswordError.style.display = 'none';
+            });
+            
+            // Модальное окно добавления долга
+            const addDebtBtn = document.getElementById('add-debt-btn');
+            const addDebtModal = document.getElementById('add-debt-modal');
+            const cancelAddDebtBtn = document.getElementById('cancel-add-debt');
+            const confirmAddDebtBtn = document.getElementById('confirm-add-debt');
+            const addDebtError = document.getElementById('add-debt-error');
+            
+            addDebtBtn.addEventListener('click', function() {
+                addDebtModal.style.display = 'block';
+                // Очистка полей
+                document.getElementById('debt-amount').value = '';
+                document.getElementById('debt-comment').value = '';
+                addDebtError.style.display = 'none';
+            });
+            
+            // Модальное окно оплаты долга
+            const payDebtBtn = document.getElementById('pay-debt-btn');
+            const payDebtModal = document.getElementById('pay-debt-modal');
+            const cancelPayDebtBtn = document.getElementById('cancel-pay-debt');
+            const confirmPayDebtBtn = document.getElementById('confirm-pay-debt');
+            const payDebtError = document.getElementById('pay-debt-error');
+            
+            payDebtBtn.addEventListener('click', function() {
+                const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+                const client = data.clients[currentClientIndex];
+                const totalDebt = client.debts
+                    .filter(debt => !debt.paid)
+                    .reduce((sum, debt) => sum + debt.amount, 0);
+                
+                document.getElementById('total-client-debt').textContent = formatCurrency(totalDebt);
+                payDebtModal.style.display = 'block';
+                // Очистка полей
+                document.getElementById('payment-amount').value = '';
+                payDebtError.style.display = 'none';
+            });
+            
+            // Кнопка удаления клиента
+            const deleteClientBtn = document.getElementById('delete-client-btn');
+            
+            deleteClientBtn.addEventListener('click', function() {
+                const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+                const client = data.clients[currentClientIndex];
+                const hasUnpaidDebts = client.debts.some(debt => !debt.paid);
+                
+                if (hasUnpaidDebts) {
+                    document.getElementById('client-debts-error').textContent = 'Оплатите долг перед удалением клиента';
+                    document.getElementById('client-debts-error').style.display = 'block';
+                } else {
+                    if (confirm(`Вы уверены, что хотите удалить клиента ${client.name} ${client.surname}?`)) {
+                        // Добавление в архив
+                        data.archive.push({
+                            name: `${client.name} ${client.surname}`,
+                            amount: 0,
+                            date: getCurrentDateTime(),
+                            action: 'Удаление'
+                        });
+                        
+                        // Удаление клиента
+                        data.clients.splice(currentClientIndex, 1);
+                        localStorage.setItem('debtTrackerData', JSON.stringify(data));
+                        
+                        // Закрытие модального окна и обновление списка
+                        document.getElementById('client-debts-modal').style.display = 'none';
+                        loadClients();
+                    }
+                }
+            });
+            
+            // Обработчики подтверждения действий
+            confirmAddClientBtn.addEventListener('click', addClient);
+            confirmChangePasswordBtn.addEventListener('click', changePassword);
+            confirmAddDebtBtn.addEventListener('click', addDebt);
+            confirmPayDebtBtn.addEventListener('click', payDebt);
+            
+            // Обработчики отмены действий
+            const closeButtons = document.querySelectorAll('.close');
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const modal = this.closest('.modal');
+                    modal.style.display = 'none';
+                });
+            });
+            
+            cancelAddClientBtn.addEventListener('click', function() {
+                addClientModal.style.display = 'none';
+            });
+            
+            cancelChangePasswordBtn.addEventListener('click', function() {
+                changePasswordModal.style.display = 'none';
+            });
+            
+            cancelAddDebtBtn.addEventListener('click', function() {
+                addDebtModal.style.display = 'none';
+            });
+            
+            cancelPayDebtBtn.addEventListener('click', function() {
+                payDebtModal.style.display = 'none';
+            });
+            
+            // Закрытие модальных окон при клике вне их
+            window.addEventListener('click', function(event) {
+                const modals = document.querySelectorAll('.modal');
+                modals.forEach(modal => {
+                    if (event.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            });
+        }
+        
+        function addClient() {
+            const name = document.getElementById('client-name').value.trim();
+            const surname = document.getElementById('client-surname').value.trim();
+            const address = document.getElementById('client-address').value.trim();
+            const phone = document.getElementById('client-phone').value.trim();
+            const errorElement = document.getElementById('add-client-error');
+            
+            if (!name || !surname) {
+                errorElement.textContent = 'Пожалуйста, заполните имя и фамилию';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            
+            // Проверка на дубликат
+            const isDuplicate = data.clients.some(client => 
+                client.name === name && client.surname === surname
+            );
+            
+            if (isDuplicate) {
+                errorElement.textContent = 'Клиент с таким именем и фамилией уже существует';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            // Добавление клиента
+            data.clients.push({
+                name: name,
+                surname: surname,
+                address: address,
+                phone: phone,
+                debts: []
+            });
+            
+            localStorage.setItem('debtTrackerData', JSON.stringify(data));
+            
+            // Закрытие модального окна и обновление списка
+            document.getElementById('add-client-modal').style.display = 'none';
+            loadClients();
+        }
+        
+        function changePassword() {
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const errorElement = document.getElementById('change-password-error');
+            
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            
+            if (currentPassword !== data.admin_password) {
+                errorElement.textContent = 'Текущий пароль неверен';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            if (!newPassword) {
+                errorElement.textContent = 'Пожалуйста, введите новый пароль';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                errorElement.textContent = 'Пароли не совпадают';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            // Изменение пароля
+            data.admin_password = newPassword;
+            localStorage.setItem('debtTrackerData', JSON.stringify(data));
+            
+            // Закрытие модального окна
+            document.getElementById('change-password-modal').style.display = 'none';
+            alert('Пароль успешно изменен');
+        }
+        
+        function addDebt() {
+            const amount = parseInt(document.getElementById('debt-amount').value);
+            const comment = document.getElementById('debt-comment').value.trim();
+            const errorElement = document.getElementById('add-debt-error');
+            
+            if (!amount || amount <= 0) {
+                errorElement.textContent = 'Пожалуйста, введите корректную сумму';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            const client = data.clients[currentClientIndex];
+            
+            // Добавление долга
+            client.debts.push({
+                amount: amount,
+                comment: comment,
+                date: getCurrentDateTime(),
+                paid: false
+            });
+            
+            localStorage.setItem('debtTrackerData', JSON.stringify(data));
+            
+            // Закрытие модального окна и обновление данных
+            document.getElementById('add-debt-modal').style.display = 'none';
+            openClientDebtsModal(currentClientIndex);
+            loadClients();
+        }
+        
+        function payDebt() {
+            const paymentAmount = parseInt(document.getElementById('payment-amount').value);
+            const errorElement = document.getElementById('pay-debt-error');
+            
+            if (!paymentAmount || paymentAmount <= 0) {
+                errorElement.textContent = 'Пожалуйста, введите корректную сумму оплаты';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            const client = data.clients[currentClientIndex];
+            const unpaidDebts = client.debts.filter(debt => !debt.paid);
+            const totalDebt = unpaidDebts.reduce((sum, debt) => sum + debt.amount, 0);
+            
+            if (paymentAmount > totalDebt) {
+                errorElement.textContent = 'Сумма оплаты превышает общий долг';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            // Обработка оплаты (упрощенная версия - оплачиваем самые старые долги)
+            let remainingPayment = paymentAmount;
+            for (let i = 0; i < client.debts.length && remainingPayment > 0; i++) {
+                if (!client.debts[i].paid) {
+                    if (client.debts[i].amount <= remainingPayment) {
+                        client.debts[i].paid = true;
+                        remainingPayment -= client.debts[i].amount;
+                        
+                        // Добавление в архив
+                        data.archive.push({
+                            name: `${client.name} ${client.surname}`,
+                            amount: client.debts[i].amount,
+                            date: getCurrentDateTime(),
+                            action: 'Оплата'
+                        });
+                    } else {
+                        // Частичная оплата долга (создание нового долга с остатком)
+                        const originalAmount = client.debts[i].amount;
+                        client.debts[i].amount = remainingPayment;
+                        client.debts[i].paid = true;
+                        
+                        // Добавление в архив
+                        data.archive.push({
+                            name: `${client.name} ${client.surname}`,
+                            amount: remainingPayment,
+                            date: getCurrentDateTime(),
+                            action: 'Оплата'
+                        });
+                        
+                        // Создание нового долга с остатком
+                        client.debts.push({
+                            amount: originalAmount - remainingPayment,
+                            comment: client.debts[i].comment,
+                            date: client.debts[i].date,
+                            paid: false
+                        });
+                        
+                        remainingPayment = 0;
+                    }
+                }
+            }
+            
+            localStorage.setItem('debtTrackerData', JSON.stringify(data));
+            
+            // Закрытие модального окна и обновление данных
+            document.getElementById('pay-debt-modal').style.display = 'none';
+            openClientDebtsModal(currentClientIndex);
+            loadClients();
+        }
+    </script>
+</body>
+</html>

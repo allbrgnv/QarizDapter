@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DebtTracker - Архив</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="main-header">
+        <div class="container">
+            <h1>DebtTracker - Архив</h1>
+            <div class="user-info">
+                <span id="current-user"></span>
+                <div class="header-buttons">
+                    <a href="admin.html" class="btn btn-outline">Админ-панель</a>
+                    <a href="main.html" class="btn btn-outline">Главная</a>
+                    <a href="index.html" class="logout-btn">Выйти</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-header">
+            <h2>Архив операций</h2>
+        </div>
+
+        <div class="table-container">
+            <table id="archive-table">
+                <thead>
+                    <tr>
+                        <th>Имя клиента</th>
+                        <th>Сумма (UZS)</th>
+                        <th>Дата и время</th>
+                        <th>Тип действия</th>
+                    </tr>
+                </thead>
+                <tbody id="archive-table-body">
+                    <!-- Данные будут загружены через JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Отображение текущего пользователя
+            const currentUser = localStorage.getItem('currentUser');
+            document.getElementById('current-user').textContent = currentUser;
+            
+            // Загрузка и отображение данных архива
+            loadArchiveData();
+        });
+        
+        function loadArchiveData() {
+            const data = JSON.parse(localStorage.getItem('debtTrackerData'));
+            const tableBody = document.getElementById('archive-table-body');
+            
+            // Очистка таблицы
+            tableBody.innerHTML = '';
+            
+            // Заполнение таблицы
+            if (data.archive.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="no-data">Архив пуст</td>
+                    </tr>
+                `;
+            } else {
+                data.archive.forEach(record => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${record.name}</td>
+                        <td>${record.amount > 0 ? formatCurrency(record.amount) : '-'}</td>
+                        <td>${record.date}</td>
+                        <td>
+                            <span class="action-badge ${record.action === 'Оплата' ? 'payment' : 'deletion'}">
+                                ${record.action}
+                            </span>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
